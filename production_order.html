@@ -217,21 +217,23 @@ input[type=file]{display:none}
   }
 
   function initGate(){
-    google.accounts.id.initialize({
-      client_id: CLIENT_ID,
-      callback: handleCredentialResponse
-    });
-    google.accounts.id.renderButton(
-      document.getElementById('mergee-g-signin'),
-      { theme: 'outline', size: 'large', text: 'signin_with' }
-    );
+    // สคริปต์ของ Google โหลดแบบ async/defer เวลาไม่แน่นอน — ต้องรอจนกว่า
+    // window.google.accounts.id จะพร้อมจริงๆ ไม่งั้นปุ่มจะไม่ขึ้นแบบเงียบๆ
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: handleCredentialResponse
+      });
+      google.accounts.id.renderButton(
+        document.getElementById('mergee-g-signin'),
+        { theme: 'outline', size: 'large', text: 'signin_with' }
+      );
+    } else {
+      setTimeout(initGate, 150);
+    }
   }
 
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    setTimeout(initGate, 0);
-  } else {
-    document.addEventListener('DOMContentLoaded', initGate);
-  }
+  initGate();
 })();
 </script>
 <!-- ===== จบ Mergee Auth Gate ===== -->
